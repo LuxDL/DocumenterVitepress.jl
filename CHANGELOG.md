@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- Document how to add a site-wide announcement banner with a Vue component and the VitePress layout slot [#349](https://github.com/LuxDL/DocumenterVitepress.jl/issues/349).
+
 ## v0.3.10 - 2026-11-23
 
 - Fixed `@ansi` blocks being written to the page unexpanded (as a literal ` ```@ansi ` fence, with no colored output) on Documenter v1.20. Their matcher called `Documenter.iscode(node, r"^@ansi")`, and since Documenter v1.20 `iscode` compares the info string to a string instead of matching a `Regex`, so it never matched. The info string is now matched directly.

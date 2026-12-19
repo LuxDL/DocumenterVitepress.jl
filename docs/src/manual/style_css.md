@@ -165,6 +165,72 @@ The colors here correspond to light and dark mode respectively.
 
 To see a full list of available CSS variables, see [the Vitepress source code](https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/styles/vars.css).
 
+## Site-wide announcement banner
+
+Use VitePress's [`layout-top` slot](https://vitepress.dev/guide/extending-default-theme#layout-slots) to show an announcement above the navigation on pages that use the default layout.
+Create `docs/src/.vitepress/theme/AnnouncementBanner.vue`:
+
+```vue
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+
+const banner = ref<HTMLElement | null>(null)
+let observer: ResizeObserver | undefined
+
+onMounted(() => {
+  const element = banner.value
+  if (!element) return
+
+  const updateHeight = () => document.documentElement.style.setProperty(
+    '--vp-layout-top-height', `${element.getBoundingClientRect().height}px`,
+  )
+  updateHeight()
+  observer = new ResizeObserver(updateHeight)
+  observer.observe(element)
+})
+
+onUnmounted(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty('--vp-layout-top-height')
+})
+</script>
+
+<template>
+  <aside ref="banner" class="announcement" aria-label="Announcement">
+    Preview documentation: APIs may change.
+  </aside>
+</template>
+
+<style scoped>
+.announcement {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--vp-z-index-layout-top);
+  padding: 0.5rem 1rem;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  border-bottom: 1px solid var(--vp-c-divider);
+  text-align: center;
+}
+</style>
+```
+
+In `docs/src/.vitepress/theme/index.ts`, add this import. If you do not have an `index.ts` yet, start from the [DocumenterVitepress theme template](https://github.com/LuxDL/DocumenterVitepress.jl/blob/main/template/src/.vitepress/theme/index.ts).
+
+```ts
+import AnnouncementBanner from './AnnouncementBanner.vue'
+```
+
+Add this entry to the existing slots object in `h(DefaultTheme.Layout, null, { ... })`:
+
+```ts
+'layout-top': () => h(AnnouncementBanner),
+```
+
+Keep the existing imports, other slots and `enhanceApp` hook; do not replace the theme entry point.
+If the theme already uses `layout-top`, add the banner to that slot rather than defining it a second time.
+The component measures its height after mounting so navigation and content leave room for it, even if the text wraps.
+
 ## More
 
 Other attributes can also be modified there, i.e., font family, etc.
