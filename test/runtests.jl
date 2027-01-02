@@ -513,6 +513,35 @@ end
     @test versions_js_src("https://example.org/sub/dir/") == "/sub/dir/versions.js"
 end
 
+@testset "editLink works with or without a scheme in `repo` (issue #333)" begin
+    # A `repo` that already had `https://` used to give `https://https://...` in the edit link.
+    function edit_link_pattern(repo)
+        mktempdir() do dir
+            dir = realpath(dir)
+            src = joinpath(dir, "src")
+            mkpath(src)
+            write(joinpath(src, "index.md"), "# Test\n")
+            run(pipeline(`$(Documenter.git()) -C $dir init --quiet`, stdout=devnull))
+            Documenter.makedocs(;
+                sitename = "Test", root = dir, source = "src", build = "build",
+                warnonly = true, remotes = nothing, pages = ["index.md"],
+                format = DocumenterVitepress.MarkdownVitepress(;
+                    repo, devbranch = "main", devurl = "dev",
+                    build_vitepress = false,
+                ),
+            )
+            config = read(joinpath(dir, "build", ".documenter", ".vitepress", "config.mts"), String)
+            m = match(r"editLink: \{ pattern: \"([^\"]*)\" \}", config)
+            m === nothing ? nothing : m.captures[1]
+        end
+    end
+    expected = "https://github.com/test/Test.jl/edit/main/docs/src/:path"
+    @test edit_link_pattern("github.com/test/Test.jl") == expected
+    @test edit_link_pattern("github.com/test/Test.jl/") == expected
+    @test edit_link_pattern("https://github.com/test/Test.jl") == expected
+    @test edit_link_pattern("https://github.com/test/Test.jl/") == expected
+end
+
 @testset "@contents block renders" begin
     # Julia 1.14 made `Markdown.Link` text always a vector and dropped the one-argument
     # `Markdown.plaininline`, so a `@contents` block failed to render there.

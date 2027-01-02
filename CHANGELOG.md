@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- Fixed the edit link being generated as `https://https://...` when `repo` already starts with `https://` [#333](https://github.com/LuxDL/DocumenterVitepress.jl/issues/333).
+
 - Document how to add a site-wide announcement banner with a Vue component and the VitePress layout slot [#349](https://github.com/LuxDL/DocumenterVitepress.jl/issues/349).
 
 ## v0.3.10 - 2026-11-23
